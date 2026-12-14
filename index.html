@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жизненно важные вопросы для сахарочка</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe6f0 0%, #ffc2d9 50%, #ffb3d1 100%);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ff85b3;
+      border-radius: 28px;
+      padding: 32px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(255, 105, 165, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+
+    .emoji {
+      font-size: 64px;
+      margin-bottom: 14px;
+      animation: bounce 1.8s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    h1 {
+      color: #d63384;
+      font-size: 22px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #8c4a6b;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      min-height: 110px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      width: 85%;
+    }
+
+    .btn-good {
+      background: linear-gradient(135deg, #ff66a3, #ff3385);
+      color: white;
+      box-shadow: 0 6px 15px rgba(255, 51, 133, 0.35);
+    }
+
+    .btn-good:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-runaway {
+      background: #ffe0ec;
+      color: #b84d7a;
+      border: 2px solid #ff9ec4;
+    }
+
+    .progress {
+      font-size: 12px;
+      color: #c96a94;
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="progress" id="progress">ВОПРОС 1 ИЗ 3</div>
+    <div class="emoji" id="emoji">🧸</div>
+    <h1 id="question">Кто самая милая девочка на свете?</h1>
+    <p id="subtitle">Выбирай честно, система всё видит</p>
+    <div class="buttons" id="buttons"></div>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        progress: "ВОПРОС 1 ИЗ 3",
+        emoji: "🧸",
+        question: "Кто самая милая девочка на свете?",
+        subtitle: "Выбирай честно, система всё видит",
+        options: [
+          { text: "Алиночка сахарок", good: true },
+          { text: "Кто-то другой", good: false }
+        ]
+      },
+      {
+        progress: "ВОПРОС 2 ИЗ 3",
+        emoji: "🍓",
+        question: "Что лучше всего делать в свободный день?",
+        subtitle: "Подсказка: правильный ответ очевидный",
+        options: [
+          { text: "Пойти посмотреть фильм со мной", good: true },
+          { text: "Играть с рандомами", good: false }
+        ]
+      },
+      {
+        progress: "ФИНАЛЬНЫЙ ВОПРОС ",
+        emoji: "💌",
+        question: "Алина, пойдёшь со мной на свидание?",
+        subtitle: "Кнопка «Нет» сегодня не работает, извини",
+        options: [
+          { text: "Ну хорошо,акуля, я пойду", good: true },
+          { text: "Отказано", good: false }
+        ]
+      }
+    ];
+
+    let currentStep = 0;
+
+    function moveButton(btn) {
+      btn.style.position = "fixed";
+      btn.style.width = "auto";
+      btn.style.zIndex = "999";
+      const padding = 20;
+      const maxX = window.innerWidth - btn.offsetWidth - padding;
+      const maxY = window.innerHeight - btn.offsetHeight - padding;
+      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+      btn.style.left = randomX + "px";
+      btn.style.top = randomY + "px";
+    }
+
+    function renderStep() {
+      const step = steps[currentStep];
+      document.getElementById("progress").textContent = step.progress;
+      document.getElementById("emoji").textContent = step.emoji;
+      document.getElementById("question").textContent = step.question;
+      document.getElementById("subtitle").textContent = step.subtitle;
+
+      const btnContainer = document.getElementById("buttons");
+      btnContainer.innerHTML = "";
+
+      step.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.text;
+
+        if (opt.good) {
+          btn.className = "btn-good";
+          btn.onclick = () => {
+            currentStep++;
+            if (currentStep < steps.length) {
+              renderStep();
+            } else {
+              showFinal();
+            }
+          };
+        } else {
+          btn.className = "btn-runaway";
+          btn.onmouseover = () => moveButton(btn);
+          btn.ontouchstart = (e) => {
+            e.preventDefault();
+            moveButton(btn);
+          };
+          btn.onclick = (e) => {
+            e.preventDefault();
+            moveButton(btn);
+          };
+        }
+
+        btnContainer.appendChild(btn);
+      });
+    }
+
+    function showFinal() {
+      document.getElementById("card").innerHTML = `
+        <div class="emoji">🥳</div>
+        <h1>Урааа! Договорились!</h1>
+        <p>Скринь этот экран и пиши мне, когда тебе удобно</p>
+      `;
+    }
+
+    renderStep();
+  </script>
+</body>
+</html>
